@@ -423,3 +423,219 @@ export const AiOnPhone = () => {
     </div>
   );
 };
+
+export const EspS3Saga = () => {
+  return (
+    <div>
+      <p>
+        So, my hostel life is over, and a friend just left his keyboard back at
+        hostel because his windows key was stuck. That stupid fuck could have
+        replaced it. But he didn&apos;t. Anyways my gain lmao, I just took the
+        keyboard. And I thought lets make it wireless. We&apos;ll add a
+        battery, a s3, and theoretically it would become a wired/wireless
+        keyboard.
+      </p>
+      <br />
+      <p>
+        So, planning started, I listed everything and a few trips to the offline
+        shops and robu, and I had (potentially) all the things I needed. (List,
+        in case anybody is interested, also I&apos;m completely new to this, so
+        I might have missed something obvious as well, idk). Also fair warning
+        that it was completely AI guided. Like almost everything I did, I would
+        probably ask AI if it made sense.
+      </p>
+      <br />
+      <p>
+        By now, the project had changed scope from just a wireless keyboard to a
+        complete docking system. (Yes I&apos;m obsessed with the entire docking
+        mentality).
+      </p>
+      <br />
+      <p>
+        So it would be a completely separate dock on its own. It would have a
+        screen, which would ideally run Spotify/YT music and control the music.
+        And it would also have a dock that makes it connect to the keyboard.
+      </p>
+      <br />
+      <p>
+        Both the dock and the keyboard works individually wired and wireless.
+        But when docked the keyboard would transfer data through the dock.
+      </p>
+      <br />
+      <p>
+        Also when the dock is connected wired, it would charge the wireless
+        keyboard, and vice versa.
+      </p>
+      <br />
+      <p>
+        I know I know, too much for v1. But it&apos;s a project who cares? (The
+        future me cares btw, the one who still couldn&apos;t complete it).
+      </p>
+      <br />
+      <p>
+        Now comes the fun part, tinkering with it all. I connect the screen to
+        the s3 and the display comes and I try it out and stuff. At this point I
+        feel like the display is kinda weak, like not enough bright, for which I
+        need a 5v output, which the s3 can provide once I short a small 5v
+        in&gt;out point on the board. Fine till here, the display gets visibly
+        bright. Nice!
+      </p>
+      <br />
+      <p>
+        Now I do one of the most rookie mistakes ever possible and shift the
+        entire project sideways. All on Day 1 btw.
+      </p>
+      <br />
+      <p>
+        While the board was connected, and a 5v in&gt;out connector was shorted,
+        I checked continuity on the 5v and gnd instead of checking voltage. And
+        instantly, there&apos;s a spark.....
+      </p>
+      <br />
+      <p>Damn, I burned a ₹550 board on day 1 🥀</p>
+      <br />
+      <p>
+        But me being me, I just can&apos;t let things be. I just don&apos;t
+        accept situations that easily. How fucking dare you die?
+      </p>
+      <br />
+      <p>
+        I started checking for signs of life, and an led lights up on the board
+        when I connect a 3.7v li-ion battery to gnd and tx pins (which is good
+        and bad). It means there&apos;s life left on the board.
+      </p>
+      <br />
+      <p>
+        At this point I was thinking of just taking the brain out of the devkit
+        and using it separately if there&apos;s life left.
+      </p>
+      <br />
+      <p>But the board was dead short.</p>
+      <br />
+      <p>Now there are quite a few ways to talk to the chip on the board.</p>
+      <br />
+      <p>Theres Tx Rx (Transmitter-Receiver) the most common one.</p>
+      <br />
+      <p>Theres D+ D- (Pin 19,20) which are the usb connection pins.</p>
+      <br />
+      <p>There are 2 native usb connections.</p>
+      <br />
+      <p>There&apos;s wifi as well. But I never checked it.</p>
+      <br />
+      <p>But here&apos;s the caviat.</p>
+      <br />
+      <p>Rx is dead short.</p>
+      <br />
+      <p>Pin 20 is dead short.</p>
+      <br />
+      <p>
+        The diodes on both the native usb&apos;s are burnt (I&apos;ll explain
+        why) so native usb is off the table.
+      </p>
+      <br />
+      <p>
+        And wifi might even work but I&apos;ll never be able to use it, because
+        to use wifi you have to set it up first. If the board isn&apos;t
+        prepared to use wifi, it won&apos;t just randomly pick up stuff from
+        there.
+      </p>
+      <br />
+      <p>
+        So there&apos;s no real way for me to talk to the board, or even see if
+        anything is working on the board.
+      </p>
+      <br />
+      <p>
+        Frustrated I go and buy another s3 devkit on day 2. But you see, giving
+        up isn&apos;t my strong point.
+      </p>
+      <br />
+      <p>
+        So I keep checking for signs of life. Keep checking how to fix it. As I
+        had shorted it, my first suspect was the diodes. So I removed the diodes
+        and shorted the pads for the diodes, (for common people diode is a
+        protection against backflow, so it would allow current to pass in one
+        direction only).
+      </p>
+      <br />
+      <p>
+        And low and behold the s3 devkit came back to life. Once there was a
+        steady 5v from the usb connection it came to power, but it still
+        didn&apos;t work. I wasn&apos;t able to establish any sort of connection
+        with it.
+      </p>
+      <br />
+      <p>
+        The ground was still there. And if I wasn&apos;t somehow able to figure
+        out a way to send data through at least one of the pins, my board was
+        as good as dead.
+      </p>
+      <br />
+      <p>
+        So I kept checking, meticulously measuring each and every component on
+        what else was burnt/broken. Resistors the size of ants, transistors,
+        LDO&apos;s and turns out one of 2 J3Y transistors was partially burnt.
+        Which meant that I had to manually boot any code in it, holding the
+        boot and reset buttons.
+      </p>
+      <br />
+      <p>
+        I removed the J3Y, but the ground on the connection pins were still
+        there. And if I couldn&apos;t figure out why it was there, or remove
+        the ground, then the board was still dead.
+      </p>
+      <br />
+      <p>
+        The last point that could have been damaged was the ch343 chip. (Again,
+        for normal people, ch343 is a usb to uart bridge. It takes the d+ d-
+        pins from the usb c and converts them to binary for the chip to read
+        the input, and vice versa).
+      </p>
+      <br />
+      <p>
+        If the ch343 was fine, then my board really was dead, meaning the actual
+        silicon was damaged. So I decided to solder it off. Now, just for
+        instance, the ch343 chip was the size of the flat end of my soldering
+        iron 🫪. Which meant, if I take it off, I couldn&apos;t put it back on.
+      </p>
+      <br />
+      <p>I broke the ch343 chip while taking it off, but guess what?</p>
+      <br />
+      <p>THE SHORT WAS GONE!!!</p>
+      <br />
+      <p>THE BOARD SURVIVED.</p>
+      <br />
+      <p>The short on Rx was gone.</p>
+      <br />
+      <p>
+        The silicon was probably internally damaged somewhere on the pin 20 and
+        40, but even one pin reviving meant I could use whatever was left of
+        the board with an external usb to uart bridge.
+      </p>
+      <br />
+      <p>
+        I then flashed the board with a test to check whether it flashed and it
+        worked, and as expected it did.
+      </p>
+      <br />
+      <p>
+        So, I bought an esp32 s3, burnt it while checking voltage, figured out
+        what was burnt, and then removed them so the rest could work! It was
+        fun, 10/10 would recommend!!
+      </p>
+      <br />
+      <p>
+        That was it for this rant!
+        <br />
+        If you read till here, thanks!
+        And do follow on <Link
+            className="underline hover:text-accent "
+            href={"https://X.com/zhunxeal"}
+            target="_blank"
+          >
+            X
+          </Link>{" "}, I keep posting updates on all of this there!
+      </p>
+    </div>
+  );
+};

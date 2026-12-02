@@ -10,6 +10,17 @@ import { IconBrandGithub } from "@tabler/icons-react";
 
 const cards = ProjectDetails;
 
+function getProjectByHash(hash: string): (typeof cards)[number] | null {
+  if (!hash || hash === "#") return null;
+  let slug = hash.slice(1);
+  try {
+    slug = decodeURIComponent(slug);
+  } catch {
+    // Keep raw slug if malformed percent-encoding is present
+  }
+  return cards.find((card) => card.slug === slug) ?? null;
+}
+
 export function ProjectData() {
   const [active, setActive] = useState<(typeof cards)[number] | boolean | null>(
     null
@@ -18,6 +29,54 @@ export function ProjectData() {
   const ref = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const autoplayRef = useRef<NodeJS.Timeout | null>(null);
+
+  const openProject = useCallback((card: (typeof cards)[number]) => {
+    setActive(card);
+    if (typeof window === "undefined") return;
+
+    const targetHash = `#${card.slug}`;
+    if (window.location.hash !== targetHash) {
+      const nextUrl = `${window.location.pathname}${window.location.search}${targetHash}`;
+      window.history.pushState({ projectSlug: card.slug }, "", nextUrl);
+    }
+  }, []);
+
+  const closeProject = useCallback(() => {
+    if (!active || typeof active !== "object") return;
+    setActive(null);
+
+    if (typeof window === "undefined") return;
+    if (getProjectByHash(window.location.hash)) {
+      const cleanUrl = `${window.location.pathname}${window.location.search}`;
+      window.history.replaceState(null, "", cleanUrl);
+    }
+  }, [active]);
+
+  useEffect(() => {
+    const syncModalFromHash = () => {
+      const matched = getProjectByHash(window.location.hash);
+      setActive((prev) => {
+        if (matched) {
+          return typeof prev === "object" &&
+            prev !== null &&
+            prev.slug === matched.slug
+            ? prev
+            : matched;
+        }
+        return prev === null ? prev : null;
+      });
+    };
+
+    syncModalFromHash();
+
+    window.addEventListener("hashchange", syncModalFromHash);
+    window.addEventListener("popstate", syncModalFromHash);
+    return () => {
+      window.removeEventListener("hashchange", syncModalFromHash);
+      window.removeEventListener("popstate", syncModalFromHash);
+    };
+  }, []);
+
   const resetAutoplay = useCallback(() => {
     if (!active || typeof active !== "object") return;
     if (autoplayRef.current) clearInterval(autoplayRef.current);
@@ -41,7 +100,7 @@ export function ProjectData() {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setActive(false);
+        closeProject();
       }
     }
 
@@ -53,11 +112,9 @@ export function ProjectData() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [active]);
+  }, [active, closeProject]);
 
-  useOutsideClick(ref as React.RefObject<HTMLDivElement>, () =>
-    setActive(null)
-  );
+  useOutsideClick(ref as React.RefObject<HTMLDivElement>, closeProject);
 
   return (
     <>
@@ -80,7 +137,7 @@ export function ProjectData() {
               className="w-full h-full md:h-auto md:max-h-[100%] max-w-5xl flex flex-col bg-white dark:bg-black/90 backdrop-blur-3xl overflow-hidden md:rounded-[2rem] shadow-2xl border-0 md:border md:border-white/10 relative"
             >
               <button
-                onClick={() => setActive(null)}
+                onClick={closeProject}
                 className="absolute top-4 right-4 md:top-6 md:right-6 bg-black/50 hover:bg-black/70 backdrop-blur-lg border border-white/20 text-white rounded-full h-10 w-10 flex items-center justify-center transition-colors z-50"
                 aria-label="Close"
               >
@@ -277,7 +334,7 @@ export function ProjectData() {
               ) : (
                 <motion.li
                   layoutId={`card-${card.title}-${id}`}
-                  onClick={() => setActive(card)}
+                  onClick={() => openProject(card)}
                   className="group flex flex-col md:flex-row items-center md:items-stretch gap-6 w-full p-4 bg-white/40 dark:bg-neutral-900/40 backdrop-blur-xl rounded-3xl border border-white/50 dark:border-neutral-800/50 hover:border-neutral-300 dark:hover:border-neutral-700 transition-all duration-300 cursor-pointer shadow-sm hover:shadow-lg"
                 >
                   <motion.div 

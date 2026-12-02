@@ -7,6 +7,7 @@ import {
 } from "@/data/Projects";
 
 type Card = {
+  slug: string;
   title: string;
   description: string;
   techStacks: string;
@@ -20,6 +21,7 @@ type Card = {
 
 export const ProjectDetails: Card[] = [
   {
+    slug: "ml-daily",
     title: "ML Daily",
     description: "Machine Learning Learning platform",
     techStacks: "Next.js TypeScript Supabase",
@@ -38,6 +40,7 @@ export const ProjectDetails: Card[] = [
     content: <MLDailyProd />,
   },
   {
+    slug: "acp-production",
     title: "ACP Production",
     description: "S3 Bucket based File Storage",
     techStacks: "Next.js TypeScript AWS-S3",
@@ -54,6 +57,7 @@ export const ProjectDetails: Card[] = [
     content: <ACPProd />,
   },
   {
+    slug: "gamewave",
     title: "GameWave",
     description: "AI game automation company",
     techStacks: "Next.js TypeScript Supabase Stripe",
@@ -71,6 +75,7 @@ export const ProjectDetails: Card[] = [
     content: <Gamewave />,
   },
   {
+    slug: "signature-factory",
     title: "Signature Factory",
     description: "E-commerce Website",
     techStacks: "Next.js Prisma Amazon-EC2 Docker",
@@ -90,6 +95,7 @@ export const ProjectDetails: Card[] = [
     content: <SignatureFactory />,
   },
   {
+    slug: "video-calling-app",
     title: "Video Calling App",
     description: "WebRTC Application",
     techStacks: "WebRTC NodeJs Express Socket.io",
